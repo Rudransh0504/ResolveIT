@@ -19,6 +19,16 @@ import {
   Zap,
   X,
 } from "lucide-react";
+
+import {
+  ResponsiveContainer,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+} from "recharts";
 import { useState, useEffect } from "react";
 import api from "./api/axios";
 import Login from "./login";
@@ -636,6 +646,27 @@ const handleCreateIncident = async (e) => {
   },
 ];
 
+const activityData = Array.from({ length: 7 }, (_, index) => {
+  const date = new Date();
+  date.setHours(0, 0, 0, 0);
+  date.setDate(date.getDate() - (6 - index));
+
+  const nextDate = new Date(date);
+  nextDate.setDate(nextDate.getDate() + 1);
+
+  const count = incidents.filter((incident) => {
+    const createdAt = new Date(incident.createdAt);
+    return createdAt >= date && createdAt < nextDate;
+  }).length;
+
+  return {
+    date: date.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+    }),
+    incidents: count,
+  };
+});
   return (
     <div className="min-h-screen bg-[#f5f7fb]">
       <Sidebar user={user} onLogout={handleLogout} />
@@ -718,17 +749,41 @@ const handleCreateIncident = async (e) => {
                 </button>
               </div>
 
-              <div className="mt-8 flex h-44 items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50">
-                <div className="text-center">
-                  <Activity size={28} className="mx-auto text-slate-300" />
-                  <p className="mt-2 text-sm font-medium text-slate-500">
-                    Incident analytics
-                  </p>
-                  <p className="mt-1 text-xs text-slate-400">
-                    Chart integration coming next
-                  </p>
-                </div>
-              </div>
+              <div className="mt-6 h-52 w-full">
+  <ResponsiveContainer width="100%" height="100%">
+    <LineChart
+      data={activityData}
+      margin={{ top: 10, right: 15, left: -20, bottom: 0 }}
+    >
+      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+
+      <XAxis
+        dataKey="date"
+        tick={{ fontSize: 11, fill: "#64748b" }}
+        axisLine={false}
+        tickLine={false}
+      />
+
+      <YAxis
+        allowDecimals={false}
+        tick={{ fontSize: 11, fill: "#64748b" }}
+        axisLine={false}
+        tickLine={false}
+      />
+
+      <Tooltip formatter={(value) => [value, "Incidents Created"]} />
+
+      <Line
+        type="monotone"
+        dataKey="incidents"
+        stroke="#4f46e5"
+        strokeWidth={3}
+        dot={{ r: 4 }}
+        activeDot={{ r: 6 }}
+      />
+    </LineChart>
+  </ResponsiveContainer>
+</div>
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
